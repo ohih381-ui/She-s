@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>A-Level คณิต 1 — สุ่มทบทวนวันละ 3 หัวข้อ</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Noto Sans Thai & Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+Thai:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['"Noto Sans Thai"', 'Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        ink: '#111827',
+                        muted: '#6B7280',
+                        borderLight: '#E5E7EB',
+                        surface: '#FAFAFA'
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            background-color: #FFFFFF;
+            color: #111827;
+            -webkit-font-smoothing: antialiased;
+        }
+        /* Subtle card entrance animation */
+        @keyframes slideUpFade {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        .animate-card {
+            animation: slideUpFade 0.35s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+        /* Custom scrollbar */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #FFFFFF;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #E5E7EB;
+            border-radius: 9999px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #D1D5DB;
+        }
+    </style>
+</head>
+<body class="min-h-screen bg-white text-gray-900 flex flex-col justify-between selection:bg-gray-900 selection:text-white">
+
+    <!-- Toast / Notification Banner (No alert() used) -->
+    <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+    <!-- Custom Confirmation Modal (Replaces window.confirm) -->
+    <div id="confirm-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/30 backdrop-blur-[2px] p-4">
+        <div class="bg-white border border-gray-200 rounded-2xl max-w-sm w-full p-6 shadow-xl">
+            <h3 id="modal-title" class="text-lg font-semibold text-gray-900 mb-2">ยืนยันการทำรายการ</h3>
+            <p id="modal-desc" class="text-sm text-gray-600 mb-6 leading-relaxed">คุณต้องการดำเนินการต่อใช่หรือไม่?</p>
+            <div class="flex items-center justify-end gap-2">
+                <button id="modal-cancel" class="px-4 py-2 text-sm font-medium text-gray-600 hover:text-gray-900 hover:bg-gray-100 rounded-xl transition">ยกเลิก</button>
+                <button id="modal-confirm" class="px-4 py-2 text-sm font-medium text-white bg-gray-900 hover:bg-gray-800 rounded-xl transition">ยืนยัน</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Container -->
+    <div class="max-w-3xl w-full mx-auto px-4 sm:px-6 py-8 sm:py-12">
+        
+        <!-- Header -->
+        <header class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 pb-6 border-b border-gray-100">
+            <div>
+                <div class="inline-flex items-center gap-2 px-2.5 py-1 rounded-full bg-gray-100 text-gray-700 text-xs font-medium mb-3">
+                    <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
+                    A-Level คณิตศาสตร์ประยุกต์ 1 (คณิต 1)
+                </div>
+                <h1 class="text-2xl sm:text-3xl font-bold tracking-tight text-gray-900">
+                    สุ่มทบทวนวันละ 3 หัวข้อ
+                </h1>
+                <p class="text-sm text-gray-500 mt-1">
+                    เก็บครบทุกหัวข้อย่อยแบบไม่ซ้ำ ค่อยเริ่มรอบใหม่
+                </p>
+            </div>
+            <div class="text-left sm:text-right">
+                <div id="today-date-label" class="text-xs font-medium text-gray-400 uppercase tracking-wider"></div>
+                <div class="text-sm font-semibold text-gray-800 mt-0.5" id="cycle-badge">รอบที่ 1</div>
+            </div>
+        </header>
+
+        <!-- Overall Cycle Progress Section -->
+        <section class="mt-6 bg-gray-50/70 border border-gray-200/80 rounded-2xl p-5">
+            <div class="flex items-center justify-between text-sm mb-2">
+                <span class="font-medium text-gray-700">ความคืบหน้าการทบทวนรอบนี้</span>
+                <span class="font-semibold text-gray-900">
+                    <span id="progress-count">0</span> / <span id="total-count">162</span> หัวข้อ
+                    <span id="progress-percent" class="text-gray-400 font-normal ml-1">(0%)</span>
+                </span>
+            </div>
+            <div class="w-full h-2.5 bg-gray-200/80 rounded-full overflow-hidden">
+                <div id="progress-bar" class="h-full bg-gray-900 rounded-full transition-all duration-500 ease-out" style="width: 0%"></div>
+            </div>
+            <div class="flex flex-wrap items-center justify-between gap-2 mt-3 text-xs text-gray-500">
+                <span>เหลือหัวข้อที่ยังไม่ถูกสุ่ม: <strong id="remaining-count" class="text-gray-800">162</strong> หัวข้อ</span>
+                <span>ทบทวนเสร็จแล้ว: <strong id="reviewed-count" class="text-emerald-600">0</strong> หัวข้อ</span>
+            </div>
+        </section>
+
+        <!-- Cycle Complete Celebration Banner (Hidden until 162/162) -->
+        <section id="cycle-complete-banner" class="hidden mt-6 bg-white border-2 border-gray-900 rounded-2xl p-6 sm:p-8 text-center shadow-sm">
+            <div class="w-12 h-12 rounded-2xl bg-gray-900 text-white flex items-center justify-center mx-auto mb-4">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path>
+                </svg>
+            </div>
+            <h2 class="text-xl font-bold text-gray-900">ยินดีด้วย! คุณสุ่มครบทั้ง 162 หัวข้อแล้ว</h2>
+            <p class="text-sm text-gray-600 mt-2 max-w-md mx-auto leading-relaxed">
+                เป้าหมายต่อไปคือลองทำโจทย์รวมบทเพื่อเช็กจุดอ่อน เมื่อพร้อมทบทวนรอบใหม่สามารถกดปุ่มด้านล่างเพื่อรีเซ็ตคลังหัวข้อได้เลย
+            </p>
+            <button id="btn-reset-cycle" class="mt-5 inline-flex items-center justify-center gap-2 px-6 py-3 bg-gray-900 hover:bg-gray-800 text-white text-sm font-medium rounded-xl transition shadow-sm">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003
